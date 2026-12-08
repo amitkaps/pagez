@@ -258,7 +258,7 @@ function inside(code: string, lineGoesOn: boolean): boolean {
 
 /** The parsed module's statements, or nothing when it doesn't parse: Vite shows that error with
  *  its lines. */
-export function parsed(code: string) {
+export function parsed(code: string): ReturnType<typeof parseSync>["program"]["body"] | undefined {
   const { program, errors } = parseSync("module.js", code, { lang: "js" });
   return errors.length ? undefined : program.body;
 }
