@@ -100,7 +100,7 @@ function stringOf(value: unknown): string {
       "a template holds an object where text goes. Write one of its fields.",
     );
   }
-  return String(value as string);
+  return String(value);
 }
 
 const functionError = () =>
@@ -109,10 +109,11 @@ const functionError = () =>
     "a template holds a function, which can't run at build time. An event handler belongs in the element's <script>, which runs in the browser.",
   );
 
-const isPlainObject = (value: unknown): boolean =>
-  typeof value === "object" &&
-  value !== null &&
-  [Object.prototype, null].includes(Object.getPrototypeOf(value));
+const isPlainObject = (value: unknown): boolean => {
+  if (typeof value !== "object" || value === null) return false;
+  const prototype: unknown = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+};
 
 type State =
   | "data"

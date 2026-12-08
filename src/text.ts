@@ -208,8 +208,9 @@ function uniqueIds(doc: Document, renamed: NodeId[], swapped: Map<NodeId, object
   walk(doc, {
     enter(node) {
       if (doc.type(node) !== "heading") return;
-      const own = (swapped.get(node) as { id?: string } | undefined)?.id;
-      ids.set(node, own ?? doc.data(node, "heading").id);
+      const own = swapped.get(node);
+      const id = own && "id" in own && typeof own.id === "string" ? own.id : undefined;
+      ids.set(node, id ?? doc.data(node, "heading").id);
     },
   });
   for (const [node, id] of ids) if (!renamed.includes(node)) taken.add(id);
@@ -281,7 +282,7 @@ function view(
       }
       const value: unknown = Reflect.get(target, key, target);
       // Document's accessors read private fields, so they run on the document itself.
-      return typeof value === "function" ? value.bind(target) : value;
+      return typeof value === "function" ? (value.bind(target) as unknown) : value;
     },
   });
 }

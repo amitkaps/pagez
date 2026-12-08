@@ -13,7 +13,7 @@
  */
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
-import { parseAst } from "vite-plus";
+import { parseSync } from "vite-plus";
 import { FileError, type ErrorId } from "./errors.ts";
 import { attribute, scan, type Tag } from "./markup.ts";
 import { checkStyle } from "./style.ts";
@@ -74,7 +74,7 @@ export function readElement(
         `</${tag.name}> closes nothing. Remove it.`,
       );
     }
-    const kind = tag.name as "template" | "style" | "script";
+    const kind = tag.name;
     if (kind !== "template" && kind !== "style" && kind !== "script") {
       throw fail(
         "error-element-file-outside",
@@ -111,7 +111,7 @@ export function readElement(
     at = tags[close]!.end;
   }
   outside(source, at, source.length, fail);
-  if (element.template?.script) checkBuildScript(element, scope, fail);
+  if (element.template?.script) checkBuildScript(element, element.template.script, scope, fail);
   if (element.script) checkSetup(element, fail);
   if (element.style) checkStyle(element.style, name, fail);
   return element;
@@ -214,12 +214,8 @@ export const namedSlot =
  * regular expression with a quote in it is never taken for a string.
  */
 function scriptEnds(source: string, script: Part, close: Tag, fail: Fail): void {
-  try {
-    parseAst(script.text, { lang: "js" });
-    return;
-  } catch {
-    // A script that doesn't parse is the one a `</script>` inside may have cut short.
-  }
+  // A script that doesn't parse is the one a `</script>` inside may have cut short.
+  if (parsed(script.text)) return;
   const after = source.slice(close.end, source.indexOf("\n", close.end) + 1 || source.length);
   if (!inside(script.text, /\S/.test(after))) return;
   throw fail(
@@ -260,13 +256,11 @@ function inside(code: string, lineGoesOn: boolean): boolean {
   return mode !== "code" || braces.includes("${");
 }
 
-/** The parsed module, or nothing when it doesn't parse: Vite shows that error with its lines. */
-function parsed(code: string) {
-  try {
-    return parseAst(code, { lang: "js" }).body;
-  } catch {
-    return undefined;
-  }
+/** The parsed module's statements, or nothing when it doesn't parse: Vite shows that error with
+ *  its lines. */
+export function parsed(code: string): ReturnType<typeof parseSync>["program"]["body"] | undefined {
+  const { program, errors } = parseSync("module.js", code, { lang: "js" });
+  return errors.length ? undefined : program.body;
 }
 
 /** @prose
@@ -277,9 +271,9 @@ function parsed(code: string) {
  * since the script has it with no import. A default export fails too, since the template is the
  * module's default.
  */
-function checkBuildScript(element: ElementFile, scope: string[], fail: Fail): void {
+function checkBuildScript(element: ElementFile, script: Part, scope: string[], fail: Fail): void {
   const names = [...OWN_SCOPE, ...scope];
-  for (const statement of parsed(setupModule(element, element.template!.script!)) ?? []) {
+  for (const statement of parsed(setupModule(element, script)) ?? []) {
     if (statement.type === "ExportDefaultDeclaration") {
       throw fail(
         "error-template-default-export",

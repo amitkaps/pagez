@@ -133,7 +133,9 @@ describe("pagez()", () => {
   test("prints the report alone in `pagez build`, without Vite's list of files", async () => {
     const root = folder("blog", "sites");
     const printed: string[] = [];
-    const log = vi.spyOn(console, "log").mockImplementation((line) => void printed.push(line));
+    const log = vi
+      .spyOn(console, "log")
+      .mockImplementation((line: unknown) => void printed.push(String(line)));
     const write = vi.spyOn(process.stdout, "write").mockImplementation((line) => {
       printed.push(String(line));
       return true;
@@ -271,7 +273,7 @@ describe("pagez()", () => {
     );
     const error = await run(root).then(
       () => undefined,
-      (thrown: { errors?: unknown[]; message: string }) => thrown,
+      (thrown: unknown) => thrown as { errors?: unknown[]; message: string },
     );
     expect(error?.errors ?? [error]).toHaveLength(1);
     expect(error?.message).toMatch(/frame\.html: /);
