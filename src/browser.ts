@@ -19,9 +19,8 @@
 import { isBuiltin, findPackageJSON } from "node:module";
 import { dirname, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { parseAst } from "vite-plus";
 import { FileError } from "./elements/errors.ts";
-import { lineOf, setupModule, type ElementFile } from "./elements/file.ts";
+import { lineOf, parsed, setupModule, type ElementFile } from "./elements/file.ts";
 import { scan } from "./elements/markup.ts";
 import { browserImport, PACKAGE, partId, RUNTIME } from "./parts.ts";
 import { checkCss, exists, isRelative, rebased } from "./references.ts";
@@ -72,12 +71,8 @@ export function pageScript(used: ElementFile[], dir: string): string | undefined
 export function checkImports(element: ElementFile, part: "template" | "setup"): void {
   const script = part === "setup" ? element.script : element.template?.script;
   if (!script) return;
-  let body;
-  try {
-    body = parseAst(setupModule(element, script), { lang: "js" }).body;
-  } catch {
-    return;
-  }
+  const body = parsed(setupModule(element, script));
+  if (!body) return;
   const { file, source } = element;
   for (const statement of body) {
     if (!("source" in statement) || !statement.source) continue;

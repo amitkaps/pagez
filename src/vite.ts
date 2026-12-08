@@ -136,7 +136,7 @@ export default function pagez(): Plugin[] {
         appType: "mpa",
         base: user.base ?? "./",
         build: {
-          rollupOptions: {
+          rolldownOptions: {
             input: [...entries(site(real(resolve(user.root ?? ".")))).keys()],
             // Compiling the pages is the build, and happens in `load`, so Rolldown's warning that
             // plugins took most of its time is always true and says nothing.
@@ -252,7 +252,7 @@ export default function pagez(): Plugin[] {
       // A page is rendered here, so a change to anything a page is made from reloads it: a page,
       // a frame, CSS or an element, and any module a template ran. A page added or removed does too.
       const reload = (file: string) => {
-        const ssr = dev.environments.ssr?.moduleGraph.getModulesByFile(file);
+        const ssr = dev.environments.ssr.moduleGraph.getModulesByFile(file);
         if (/\.(md|html)$|style\.css$|\.json$/.test(file) || (ssr && ssr.size > 0)) {
           dev.ws.send({ type: "full-reload" });
         }
@@ -261,31 +261,34 @@ export default function pagez(): Plugin[] {
       server.watcher.on("add", reload);
       server.watcher.on("unlink", reload);
       server.middlewares.use(redirecting(() => site(root, true)));
-      server.middlewares.use(async (request, response, next) => {
-        // With a query, it's one of Vite's own, such as a page's inline module.
-        const url = request.url ?? "/";
-        if (url.includes("?")) return next();
-        const path = decodeURI(url).replace(/\/index\.html$/, "/");
-        const from = site(root, true);
-        const found = entries(from);
-        const file = path.endsWith("/") ? `${path}index.html` : path;
-        const entry = found.get(join(root, file));
-        if (!entry && !path.endsWith("/") && found.has(join(root, path, "index.html"))) {
-          // `/about` is the page at `/about/`, where its relative references are written from.
-          response.statusCode = 301;
-          response.setHeader("Location", `${url}/`);
-          return response.end();
-        }
-        if (!entry) return next();
-        try {
-          const page = await serve(from, entry, dev);
-          response.setHeader("Content-Type", "text/html");
-          response.end(await dev.transformIndexHtml(file, page));
-        } catch (error) {
-          response.statusCode = 500;
-          response.setHeader("Content-Type", "text/plain");
-          response.end((error as Error).message);
-        }
+      server.middlewares.use((request, response, next) => {
+        // An error outside rendering, like a URL that can't be decoded, goes on to Vite's handler.
+        (async () => {
+          // With a query, it's one of Vite's own, such as a page's inline module.
+          const url = request.url ?? "/";
+          if (url.includes("?")) return next();
+          const path = decodeURI(url).replace(/\/index\.html$/, "/");
+          const from = site(root, true);
+          const found = entries(from);
+          const file = path.endsWith("/") ? `${path}index.html` : path;
+          const entry = found.get(join(root, file));
+          if (!entry && !path.endsWith("/") && found.has(join(root, path, "index.html"))) {
+            // `/about` is the page at `/about/`, where its relative references are written from.
+            response.statusCode = 301;
+            response.setHeader("Location", `${url}/`);
+            return response.end();
+          }
+          if (!entry) return next();
+          try {
+            const page = await serve(from, entry, dev);
+            response.setHeader("Content-Type", "text/html");
+            response.end(await dev.transformIndexHtml(file, page));
+          } catch (error) {
+            response.statusCode = 500;
+            response.setHeader("Content-Type", "text/plain");
+            response.end((error as Error).message);
+          }
+        })().catch(next);
       });
     },
   };

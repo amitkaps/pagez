@@ -26,8 +26,12 @@ export function define(name: string, setup: Setup): void {
         const { signal } = controller;
         void Promise.resolve(setup(this, { signal })).then((cleanup) => {
           if (typeof cleanup !== "function") return;
-          if (signal.aborted) cleanup();
-          else signal.addEventListener("abort", () => cleanup(), { once: true });
+          // A cleanup is called alone, and what it returns is ignored.
+          const done = () => {
+            cleanup.call(undefined);
+          };
+          if (signal.aborted) done();
+          else signal.addEventListener("abort", done, { once: true });
         });
       }
 

@@ -199,7 +199,7 @@ describe("headFields", () => {
       "error-image-no-url",
     ],
   ])("fails on %j", (page, message, id) => {
-    expect(fields(page)).toMatchObject({ message: expect.stringMatching(message), id });
+    expect(fields(page)).toMatchObject({ message: expect.stringMatching(message) as unknown, id });
   });
 });
 

@@ -16,10 +16,9 @@
  * wrote, never the ones it was handed, and an element isn't rendered twice. An element that ends
  * up inside itself would never end, so it fails, naming the chain.
  */
-import { parseAst } from "vite-plus";
 import { FileError } from "./errors.ts";
 import type { ElementFile } from "./file.ts";
-import { lineOf, namedSlot, templateModule } from "./file.ts";
+import { lineOf, namedSlot, parsed, templateModule } from "./file.ts";
 import { html } from "./html.ts";
 import { attribute, decode, encode, scan, type Tag } from "./markup.ts";
 import { render, type TemplateError } from "./render.ts";
@@ -116,7 +115,7 @@ function valueLine(
   const line = lineIn(element.file, at.template.called);
   if (!line) return undefined;
   const code = templateModule(element, []);
-  const literal = taggedTemplates(parseAst(code, { lang: "js" })).find(
+  const literal = taggedTemplates(parsed(code)).find(
     (node) =>
       lineOf(code, node.start) === line && node.quasi.quasis.length === at.template.strings.length,
   );

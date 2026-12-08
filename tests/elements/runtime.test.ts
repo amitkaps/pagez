@@ -7,7 +7,7 @@
  */
 import { Window } from "happy-dom";
 import { afterAll, expect, test } from "vite-plus/test";
-import { define, type Setup } from "../../src/elements/runtime.ts";
+import { define } from "../../src/elements/runtime.ts";
 
 const window = new Window();
 const globals = globalThis as Record<string, unknown>;
@@ -23,11 +23,11 @@ const settled = () => new Promise((done) => setTimeout(done, 0));
 test("runs setup per connection, and aborts and cleans up on disconnect", async () => {
   const log: string[] = [];
   const signals: AbortSignal[] = [];
-  define("log-box", ((el, { signal }) => {
+  define("log-box", (el, { signal }) => {
     signals.push(signal);
     log.push(`setup ${el.id}`);
     return () => log.push("cleanup");
-  }) as Setup);
+  });
   const el = document.createElement("log-box");
   el.id = "a";
   document.body.append(el);
@@ -42,10 +42,10 @@ test("runs setup per connection, and aborts and cleans up on disconnect", async 
 
 test("waits for an async setup's cleanup", async () => {
   let cleaned = 0;
-  define("lazy-box", (async () => {
+  define("lazy-box", async () => {
     await settled();
     return () => cleaned++;
-  }) as Setup);
+  });
   const el = document.createElement("lazy-box");
   document.body.append(el);
   el.remove();
@@ -56,8 +56,9 @@ test("waits for an async setup's cleanup", async () => {
 
 test("defines an element from its source, as the site's script holds it", async () => {
   const source = `export default ${String(define)}`;
-  const fromSource = (await import(`data:text/javascript,${encodeURIComponent(source)}`))
-    .default as typeof define;
+  const { default: fromSource } = (await import(
+    `data:text/javascript,${encodeURIComponent(source)}`
+  )) as { default: typeof define };
   let ran = false;
   fromSource("text-box", () => {
     ran = true;
