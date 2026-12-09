@@ -45,10 +45,6 @@ const built = {
   },
 };
 
-// The test pages are inputs, left the way a page's author would write them, and their snapshots
-// are Pagez's output, as it writes them.
-const ignored = ["tests/pages/**", "tests/sites/**", "tests/snapshots/**"];
-
 export default defineConfig({
   plugins: [built],
 
@@ -69,10 +65,16 @@ export default defineConfig({
     plugins: [built],
   },
 
-  // Oxfmt and Oxlint — `vp check`. What they leave alone, beside what craftz's rules set.
-  fmt: { ignorePatterns: ignored, proseWrap: "never" },
+  // Oxfmt and Oxlint — `vp check`. What they leave alone, beside what craftz's rules set. The test
+  // pages are inputs, left the way a page's author would write them, and their snapshots are
+  // Pagez's output, as it writes them. Each list is written out, since craftz reads lint's from
+  // the file and measures code health without what it leaves out.
+  fmt: {
+    ignorePatterns: ["tests/pages/**", "tests/sites/**", "tests/snapshots/**"],
+    proseWrap: "never",
+  },
   lint: {
-    ignorePatterns: ignored,
+    ignorePatterns: ["tests/pages/**", "tests/sites/**", "tests/snapshots/**"],
     plugins: ["typescript", "unicorn", "import"],
     categories: { correctness: "error" },
     options: { typeAware: true, typeCheck: true },
