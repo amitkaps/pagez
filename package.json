@@ -36,7 +36,7 @@
     "prepack": "pnpm run build",
     "dev": "vp pack --watch",
     "build": "vp pack",
-    "check": "vp check && pnpm prose check && pnpm craftz check",
+    "check": "vp check --continue-on-error && pnpm prose check && pnpm craftz check",
     "fix": "vp check --fix",
     "test": "vp test --run",
     "size": "node tests/speed/size.ts",
@@ -48,13 +48,13 @@
     "pr": "craftz pr",
     "gone": "craftz gone",
     "craftz": "craftz",
-    "ship": "craftz deploy",
+    "ship": "craftz deploy .prose",
     "outline": "prose outline"
   },
   "devDependencies": {
-    "@amitkaps/craftz": "0.34.0",
+    "@amitkaps/craftz": "0.35.0",
     "@amitkaps/markz": "0.10.0",
-    "@amitkaps/prose": "0.14.1",
+    "@amitkaps/prose": "0.15.0",
     "@types/node": "26.6.11",
     "happy-dom": "21.0.4",
     "publint": "0.3.25",
@@ -66,17 +66,17 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.26.0",
+      "version": "12.28.0",
       "onFail": "download"
     },
     "runtime": {
       "name": "node",
-      "version": ">=26.14.0",
+      "version": ">=26.15.0",
       "onFail": "error"
     }
   },
   "engines": {
-    "node": ">=26.14.0"
+    "node": ">=26.15.0"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.28.0"
 }

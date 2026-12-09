@@ -11,13 +11,12 @@ export default {
     name: "pagez",
     domains: ["pagez.amitkaps.com"],
     assets: {
-      directory: ".prose",
       // Serve the site's own 404.html for any missing address.
       notFoundHandling: "404-page",
       // Serve /src/page.ts from src/page.ts.html, with no redirect.
       htmlHandling: "auto-trailing-slash",
     },
-    compatibilityDate: "2026-11-27",
+    compatibilityDate: "2026-12-07",
     workersDev: false,
     previewUrls: false,
   },
