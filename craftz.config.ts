@@ -5,10 +5,10 @@
  */
 export default {
   codeHealth: {
-    complexity: { target: 20, over: 6 },
-    functionLoc: { target: 50, over: 19 },
-    depth: { target: 4, over: 0 },
-    params: { target: 4, over: 7 },
-    fileLoc: { target: 300, over: 1 },
+    complexity: { target: 20, over: { 20: 6, 40: 1 } },
+    functionLoc: { target: 50, over: { 50: 19, 100: 5, 200: 1 } },
+    depth: { target: 4, over: { 4: 0 } },
+    params: { target: 4, over: { 4: 7 } },
+    fileLoc: { target: 300, over: { 300: 1 } },
   },
 };
