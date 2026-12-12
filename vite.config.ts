@@ -133,7 +133,7 @@ export default defineConfig({
       budget: { command: "pnpm size", dependsOn: ["built"] },
       all: {
         command: "true",
-        dependsOn: ["check", "tested", "built", "budget", "site"],
+        dependsOn: ["checked", "tested", "built", "budget", "site"],
         cache: false,
       },
       tested: {
@@ -141,6 +141,10 @@ export default defineConfig({
         cache: { input: [{ auto: true }, "!.prose/**", "!dist/**"] },
       },
       built: { command: "pnpm run build", cache: { input: [{ auto: true }, "!.prose/**"] } },
+      checked: {
+        command: "pnpm run check",
+        cache: { input: [{ auto: true }, "!.prose/**", "!dist/**"], env: ["CRAFTZ_PACKED"] },
+      },
     },
   },
 });
