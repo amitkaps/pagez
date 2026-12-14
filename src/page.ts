@@ -40,7 +40,7 @@ export interface Page {
   /** The stylesheets the head links after it: its nearest `style.css`, from where it's built. */
   links: string[];
   /** The page's one module, when an element it uses has behavior. */
-  script?: string;
+  script: string | undefined;
   /** The elements it uses that have behavior, by name. */
   behavior: string[];
   /** What's worth fixing that doesn't stop the build, each at its line, with its id. */

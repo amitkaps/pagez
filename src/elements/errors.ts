@@ -50,7 +50,15 @@ export class FileError extends Error {
  *  as the caller names it. */
 export function printedError(error: FileError, file: string = error.file): string {
   const { id: code, line, column, message } = error;
-  return finding({ tool: "pagez", level: "error", file, line, column, code, message });
+  return finding({
+    tool: "pagez",
+    level: "error",
+    file,
+    ...(line === undefined ? {} : { line }),
+    ...(column === undefined ? {} : { column }),
+    code,
+    message,
+  });
 }
 
 /** What's worth fixing in a page that doesn't stop the build, at its line, with its id. */
