@@ -68,7 +68,7 @@ export interface Site {
   /** Every page in the folder, drafts and `404.md` included. */
   all: SitePage[];
   /** `404.md`, when the site has one. */
-  notFound?: SitePage;
+  notFound: SitePage | undefined;
   /** Each old address a built page lists, `/old/`, with the path it was listed as. */
   redirects: Map<string, { from: string; to: SitePage }>;
 }
