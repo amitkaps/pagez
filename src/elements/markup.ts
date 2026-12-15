@@ -13,6 +13,13 @@
  * and a page keeps the spacing its author gave it.
  */
 
+/** Where a part's text sits in the file, from just after its start tag to its end tag. */
+export interface Part {
+  start: number;
+  end: number;
+  text: string;
+}
+
 /** One attribute of a start tag, with where its value sits so a caller can replace it. */
 export interface Attribute {
   /** Lowercase, as HTML names attributes. */
