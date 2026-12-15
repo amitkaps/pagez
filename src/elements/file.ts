@@ -14,16 +14,9 @@
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { parseSync } from "vite-plus";
-import { FileError, type ErrorId } from "./errors.ts";
-import { attribute, scan, type Tag } from "./markup.ts";
+import { FileError, type Fail } from "./errors.ts";
+import { attribute, scan, type Part, type Tag } from "./markup.ts";
 import { checkStyle } from "./style.ts";
-
-/** Where a part's text sits in the file, from just after its start tag to its end tag. */
-export interface Part {
-  start: number;
-  end: number;
-  text: string;
-}
 
 export interface ElementFile {
   /** The element's tag, from the file's name. */
@@ -201,9 +194,6 @@ function template(
     markup: { start: close.end, end: part.end, text: source.slice(close.end, part.end) },
   };
 }
-
-/** A mistake at an offset in the file, with its id. */
-export type Fail = (id: ErrorId, at: number, message: string) => FileError;
 
 export const namedSlot =
   "an element has one slot, with no name, where its content goes. Remove the name.";

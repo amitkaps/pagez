@@ -11,7 +11,8 @@
  * This reads CSS only as far as the check needs, which is comments, strings, brackets and blocks.
  * What isn't valid CSS is left to the bundler.
  */
-import type { Fail, Part } from "./file.ts";
+import type { Fail } from "./errors.ts";
+import type { Part } from "./markup.ts";
 
 const GROUPS = new Set(["media", "supports", "container", "layer", "scope", "starting-style"]);
 

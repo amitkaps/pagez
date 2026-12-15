@@ -26,6 +26,9 @@ export interface Problem {
   id: ErrorId;
 }
 
+/** A mistake at an offset in the file, with its id. */
+export type Fail = (id: ErrorId, at: number, message: string) => FileError;
+
 /** A mistake in a file, with its id, and its line and column when its message opens with them. */
 export class FileError extends Error {
   /** The file or folder at fault, as an absolute path. */
