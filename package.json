@@ -48,13 +48,12 @@
     "pr": "craftz pr",
     "gone": "craftz gone",
     "craftz": "craftz",
-    "ship": "craftz deploy .prose",
-    "outline": "prose outline"
+    "ship": "craftz deploy .prose"
   },
   "devDependencies": {
-    "@amitkaps/craftz": "0.44.0",
-    "@amitkaps/markz": "0.10.0",
-    "@amitkaps/prose": "0.16.0",
+    "@amitkaps/craftz": "0.45.0",
+    "@amitkaps/markz": "0.11.0",
+    "@amitkaps/prose": "0.17.0",
     "@types/node": "26.6.12",
     "happy-dom": "21.0.4",
     "publint": "0.3.25",
