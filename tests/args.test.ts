@@ -5,7 +5,9 @@
  * wrong, with the usage.
  */
 import { describe, expect, test } from "vite-plus/test";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { COMMANDS, readArgs } from "../src/args.ts";
 import { printHelp } from "@amitkaps/markz/rules";
 import { commands } from "../src/commands.ts";
@@ -71,5 +73,23 @@ describe("the commands", () => {
     for (const { id, label } of commands.commands)
       expect(printHelp(commands, id)).toContain(`- \`${label}\`: `);
     expect(printHelp(commands, "serve")).toBeUndefined();
+  });
+
+  // Vite+ takes longer to load than either takes to print, so loading it fails here.
+  test.each(["help", "rules"])("%s doesn't load Vite+", (command) => {
+    const hook = `import { registerHooks } from "node:module";
+      registerHooks({ resolve(id, context, next) {
+        if (id === "vite-plus") throw new Error("loaded Vite+");
+        return next(id, context);
+      } });`;
+    const cli = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
+    const run = (...args: string[]) =>
+      execFileSync(
+        process.execPath,
+        ["--import", `data:text/javascript,${encodeURIComponent(hook)}`, cli, ...args],
+        { encoding: "utf8", stdio: "pipe" },
+      );
+    expect(run(command)).toContain("pagez");
+    expect(() => run("check", "tests")).toThrow("loaded Vite+");
   });
 });
