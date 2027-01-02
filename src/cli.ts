@@ -13,16 +13,15 @@
  * `pagez check` lists every page's mistake and every warning, and exits with 1 if there's any, so
  * a warning is fixed before it ships (`check.ts`). `pagez rules <id>` prints a rule (`rules.ts`),
  * and `pagez help <command>` what a command does (`commands.ts`).
+ *
+ * Loading Vite+ was more than half the time `help` and `rules` took, and neither needs it. So the
+ * modules that load it are imported once the command is known.
  */
 import { resolve } from "node:path";
-import { build, createServer, preview } from "vite-plus";
 import { readArgs, USAGE } from "./args.ts";
-import { check } from "./check.ts";
 import { printHelp, write } from "@amitkaps/markz/rules";
 import { commands } from "./commands.ts";
-import { reportOnly } from "./report.ts";
 import { printedRule } from "./rules.ts";
-import pagez from "./vite.ts";
 
 const args = readArgs(process.argv.slice(2));
 /** Help and rules, in colour in a terminal and as Markdown anywhere else, as markz writes them. */
@@ -56,6 +55,7 @@ if (args.command === "rules") {
   process.exit(0);
 }
 if (args.command === "check") {
+  const { check } = await import("./check.ts");
   const { pages, failures, warnings } = await check(resolve(args.folder));
   const found = [...failures, ...warnings];
   const counted = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
@@ -70,6 +70,11 @@ if (args.command === "check") {
   process.exit(1);
 }
 const { command, folder, port } = args;
+const [{ build, createServer, preview }, { reportOnly }, { default: pagez }] = await Promise.all([
+  import("vite-plus"),
+  import("./report.ts"),
+  import("./vite.ts"),
+]);
 
 const serve = port === undefined ? {} : { port, strictPort: true };
 const config = {

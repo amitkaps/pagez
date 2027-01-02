@@ -1,6 +1,6 @@
 # Plan
 
-Pagez 0.4.0 is on npm, and `main` builds one page or a site of folders to `dist/` through Vite. What each release changed is in its [notes on GitHub](https://github.com/amitkaps/pagez/releases). This plan says what's next, in order, and what works now. [Pages](pages.md) and [elements](elements.md) state the rules, [the design](design.md) says why, and [the lessons](lessons.md) are what building it taught.
+Pagez 0.5.0 is on npm, and `main` builds one page or a site of folders to `dist/` through Vite. What each release changed is in its [notes on GitHub](https://github.com/amitkaps/pagez/releases). This plan says what's next, in order, and what works now. [Pages](pages.md) and [elements](elements.md) state the rules, [the design](design.md) says why, and [the lessons](lessons.md) are what building it taught.
 
 ## Next, in order
 
